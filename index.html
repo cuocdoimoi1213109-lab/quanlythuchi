@@ -48,6 +48,7 @@ button.btn.alt{background:#0ea5e9}button.btn.gray{background:#64748b}button.btn.
 label{font-size:13px;color:#475569}
 body{background-attachment:fixed;background-size:cover;background-position:center}
 .card{background:rgba(255,255,255,var(--op,1))}
+header{display:flex;align-items:center;gap:10px}.lg{width:34px;height:34px;border-radius:10px;object-fit:cover;border:2px solid #fff8}.ji{width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid #fff9;flex:none}
 .pre{height:48px;border-radius:10px;border:2px solid #fff;box-shadow:0 0 0 1px #cbd5e1;cursor:pointer}
 </style>
 </head>
@@ -231,7 +232,7 @@ function render(){
   const spent=mt.filter(t=>t.jar===j.id&&t.type==='out').reduce((s,t)=>s+t.amount,0);
   const got=mt.filter(t=>t.jar===j.id&&t.type==='in').reduce((s,t)=>s+t.amount,0);
   const p=got>0?Math.min(100,spent/got*100):(spent>0?100:0);
-  return `<div class="jar" style="background:${j.color}"><b>${j.icon} ${j.name} (${S.ratios[i]}%)</b><div class="bal">${fmt(jarBalance(j.id))}</div><small>Đã chi tháng này: ${fmt(spent)}</small><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('');
+  return `<div class="jar" style="background:${j.color}"><b style="display:flex;align-items:center;gap:6px">${jarIco(j)} <span>${j.name} (${S.ratios[i]}%)</span></b><div class="bal">${fmt(jarBalance(j.id))}</div><small>Đã chi tháng này: ${fmt(spent)}</small><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('');
  drawChart();
  drawReport();
  if(!$('hMonth').value)$('hMonth').value=m;
@@ -396,7 +397,8 @@ const ICONS='🏠 🍚 🛒 🚗 ⛽ 💡 🏦 💰 🐷 💎 📚 🎓 ✏️ �
 S.icons=S.icons||{};S.appIcon=S.appIcon||'💰';
 JARS.forEach(j=>{if(S.icons[j.id])j.icon=S.icons[j.id]});
 const iconOpts=sel=>ICONS.map(i=>`<option ${i===sel?'selected':''}>${i}</option>`).join('');
-function applyAppIcon(){document.querySelector('header').textContent=S.appIcon+' Quản Lý Thu Chi – 6 Hũ'}
+function applyAppIcon(){const e=S.appIcon&&S.appIcon!=='💰'?`<span style="font-size:24px">${S.appIcon}</span>`:'<img src="assets/logo.jpg" class="lg">';document.querySelector('header').innerHTML=e+' <span>Quản Lý Thu Chi – 6 Hũ</span>'}
+const jarIco=j=>S.icons[j.id]?j.icon:`<img src="assets/${j.id==='nec'?'jar-nec':'jar-'+j.id}.jpg" class="ji">`;
 function buildIcons(){
  $('iconPick').innerHTML=JARS.map(j=>`<label>Hũ ${JARS.indexOf(j)+1}: tên và icon</label><input value="${j.name}" onchange="setJarName('${j.id}',this.value)"><select onchange="setIcon('${j.id}',this.value)">${iconOpts(j.icon)}</select>`).join('');
  $('appIcon').innerHTML=iconOpts(S.appIcon);
