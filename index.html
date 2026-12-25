@@ -583,7 +583,12 @@ const isNumTok=t=>/^\d+(\.\d+)?$/.test(t)||t in VW||t in VU||VX.includes(t);
 function runValue(run){
  let total=0,cur=0,dig=0,last=0,unit=false;
  for(const t of run){
-  if(/^\d/.test(t)){dig+=parseFloat(t);continue}
+  if(/^\d/.test(t)){
+   const n=parseFloat(t);
+   if((n===1e3||n===1e6||n===1e9)&&(cur+dig)>0&&(cur+dig)<1000){total+=(cur+dig)*n;cur=dig=0;last=n;unit=true}
+   else dig+=n;
+   continue;
+  }
   if(t in VW){dig=VW[t];continue}
   if(t==='mười'){cur+=10;dig=0;continue}
   if(t==='mươi'){cur+=(dig||1)*10;dig=0;continue}
