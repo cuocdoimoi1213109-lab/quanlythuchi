@@ -567,7 +567,18 @@ function quickAdd(kind){
 const VW={'không':0,'một':1,'mốt':1,'hai':2,'ba':3,'bốn':4,'tư':4,'năm':5,'lăm':5,'nhăm':5,'sáu':6,'bảy':7,'bẩy':7,'tám':8,'chín':9};
 const VU={'k':1e3,'nghìn':1e3,'ngàn':1e3,'tr':1e6,'triệu':1e6,'củ':1e6,'tỷ':1e9,'tỉ':1e9};
 const VX=['mười','mươi','trăm','rưỡi','lẻ','linh','đồng','đ'];
-function normNum(s){return s.toLowerCase().replace(/(\d{1,3})(\.\d{3})+(?!\d)/g,m=>m.replace(/\./g,'')).replace(/\d{1,3}(,\d{3})+(?!\d)/g,m=>m.replace(/,/g,'')).replace(/(\d),(\d)/g,'$1.$2').replace(/(\d)\s*(k|tr|triệu|nghìn|ngàn|củ)(?![a-zà-ỹ])/g,'$1 $2')}
+function normNum(s){
+ let t=s.toLowerCase()
+  .replace(/(\d{1,3})(\.\d{3})+(?!\d)/g,m=>m.replace(/\./g,''))
+  .replace(/\d{1,3}(,\d{3})+(?!\d)/g,m=>m.replace(/,/g,''))
+  .replace(/(\d),(\d)/g,'$1.$2')
+  .replace(/(\d+)\s*(tr|triệu|củ)\s*(\d)(?!\d)/g,'$1.$3 $2')
+  .replace(/(\d+(?:\.\d+)?)\s*(k|tr|triệu|nghìn|ngàn|củ|tỷ|tỉ)(?![a-zà-ỹ])/g,'$1 $2');
+ // Chuyển "một phẩy năm" / "1 phẩy 5" -> "1.5"
+ const w2d=w=>/^\d+$/.test(w)?w:(w in VW?String(VW[w]):null);
+ t=t.replace(/([a-zà-ỹ0-9]+)\s+phẩy\s+([a-zà-ỹ0-9]+)/g,(m,a,b)=>{const da=w2d(a),db=w2d(b);return(da!==null&&db!==null)?(da+'.'+db):m});
+ return t;
+}
 const isNumTok=t=>/^\d+(\.\d+)?$/.test(t)||t in VW||t in VU||VX.includes(t);
 function runValue(run){
  let total=0,cur=0,dig=0,last=0,unit=false;
@@ -591,28 +602,36 @@ function viAmount(seg){
  let best=null;
  runs.forEach(r=>{const x=runValue(r.t);if(x.v<=0)return;r.v=x.v;r.u=x.unit;if(!best||(r.u&&!best.u)||(r.u===best.u&&r.v>=best.v))best=r});
  if(!best)return{amount:0,note:seg.trim()};
- const note=toks.filter((_,i)=>i<best.s||i>best.e).join(' ').replace(/\b(hết|mất|tốn)\b/g,'').trim();
- return{amount:best.v,note:note.charAt(0).toUpperCase()+note.slice(1)};
+ const note=toks.filter((_,i)=>i<best.s||i>best.e).join(' ').replace(/(?:^|\s)(hết|mất|tốn)(?=\s|$)/g,'').trim();
+ return{amount:best.v,note:note?note.charAt(0).toUpperCase()+note.slice(1):''};
 }
 const VKW={c2:[' ăn ',' uống ',' bữa '],c3:[' xe ',' đổ xăng '],c1:[' chợ ',' mua sắm '],c5:[' du lịch ']};
 let V=[];
 function parseVoice(){
  const txt=$('voiceTxt').value.trim();if(!txt)return alert('Hãy nói hoặc gõ nội dung trước');
- const segs=txt.split(/\s*(?:,|;|\.\s| và | rồi | sau đó | cộng | thêm )\s*/).filter(Boolean);
+ // Bảo vệ dấu phẩy nằm giữa các chữ số (vd: 1,5 triệu hoặc 1,500,000) trước khi tách câu
+ const safe=txt.replace(/(\d),(\d)/g,'$1\u0001$2');
+ const segs=safe.split(/\s*(?:,|;|\.\s+|\s+và\s+|\s+rồi\s+|\s+sau đó\s+|\s+cộng thêm\s+)\s*/i).map(s=>s.replace(/\u0001/g,',').trim()).filter(Boolean);
  const inc=[...S.incCats].sort((a,b)=>b.name.length-a.name.length);
  V=[];
  segs.forEach(seg=>{
   const low=' '+seg.toLowerCase()+' ',a=viAmount(seg);if(!a.amount)return;
-  const ic=inc.find(c=>low.includes(c.name.toLowerCase()));
-  const isIn=!!ic||/(lương|thưởng|nhận được|nhận|thu nhập|được trả|tiền lãi)/.test(low);
+  let d=today();
+  if(low.includes(' hôm qua ')){const dt=new Date();dt.setDate(dt.getDate()-1);d=new Date(dt-dt.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+  else if(low.includes(' hôm kia ')){const dt=new Date();dt.setDate(dt.getDate()-2);d=new Date(dt-dt.getTimezoneOffset()*6e4).toISOString().slice(0,10)}
+  const isOutCue=/(?:^|\s)(chi|mua|trả|ăn|uống|đóng tiền|thanh toán|đổ xăng|đi chơi|gửi xe)(?=\s|$)/.test(low);
+  const ic=inc.find(c=>low.includes(' '+c.name.toLowerCase()+' '));
+  const isInCue=/(?:^|\s)(thu|thu nhập|lương|thưởng|nhận được|nhận tiền|nhận|được trả|tiền lãi|hoàn tiền|bán được|tiền về|nạp vào)(?=\s|$)/.test(low)||(!isOutCue&&/(?:vào tài khoản|vào ví|vào thẻ)/.test(low));
+  const isIn=!isOutCue&&(!!ic||isInCue)||/(?:^|\s)(thu|thu nhập|lương|thưởng|nhận được|nhận tiền)(?=\s|$)/.test(low);
   let cat='';
   if(isIn)cat=ic?ic.id:(S.incCats.find(c=>c.name==='Lương')||{}).id||'';
   else{for(const id in VKW){if(S.cats.some(c=>c.id===id)&&VKW[id].some(k=>low.includes(k))){cat=id;break}}
    const cl=classify(seg,'');if(cl)cat=cl}
   let acc='wallet';
-  if(/(thẻ|chuyển khoản|\bck\b|ngân hàng|banking|atm)/.test(low))acc='card';
+  if(/(tài khoản thẻ|bằng thẻ|vào thẻ|từ thẻ|chuyển khoản|ngân hàng|banking|atm|\bck\b)/.test(low))acc='card';
   else if(/(tài khoản tiết kiệm|sổ tiết kiệm|gửi tiết kiệm)/.test(low))acc='saving';
-  V.push({type:isIn?'in':'out',amount:a.amount,note:a.note||seg,cat,acc,date:today()});
+  else if(/(tài khoản ví|vào ví|từ ví|tiền mặt)/.test(low))acc='wallet';
+  V.push({type:isIn?'in':'out',amount:a.amount,note:a.note||seg,cat,acc,date:d});
  });
  renderVoice();
 }
