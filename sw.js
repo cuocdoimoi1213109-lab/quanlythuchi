@@ -1,4 +1,4 @@
-const V='thuchi-v2';
+const V='thuchi-v3';
 const SHELL=['./','./index.html','./manifest.json','./icon-180.png','./icon-512.png','./assets/logo.jpg','./assets/jar-nec.jpg','./assets/jar-ltss.jpg','./assets/jar-edu.jpg','./assets/jar-play.jpg','./assets/jar-ffa.jpg','./assets/jar-give.jpg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
