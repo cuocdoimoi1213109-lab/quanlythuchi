@@ -1,4 +1,4 @@
-const V='thuchi-v4';
+const V='thuchi-v5';
 const SHELL=[
   './','./index.html','./manifest.json','./icon-180.png','./icon-512.png',
   './assets/logo.jpg',
