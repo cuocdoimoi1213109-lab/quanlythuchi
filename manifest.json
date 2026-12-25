@@ -1,11 +1,11 @@
 {
-  "name": "Quản Lý Thu Chi - 6 Hũ",
-  "short_name": "Thu Chi",
+  "name": "Ví Nhỏ - Quản Lý Chi Tiêu 6 Hũ",
+  "short_name": "Ví Nhỏ",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#2563eb",
-  "theme_color": "#2563eb",
+  "background_color": "#F9F3E5",
+  "theme_color": "#7C9050",
   "icons": [
     {"src": "icon-180.png", "sizes": "180x180", "type": "image/png"},
     {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
