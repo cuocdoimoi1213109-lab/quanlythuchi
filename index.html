@@ -24,10 +24,11 @@ main{max-width:640px;margin:auto;padding:12px}
 .card{background:rgba(255,253,247,var(--op,.96));border:1px solid #E6D9C2;border-radius:16px;padding:14px;margin-bottom:12px;box-shadow:0 2px 8px rgba(74,55,40,.06)}
 h3{margin:0 0 10px;font-size:16px;color:#4A3728;font-weight:700}
 nav{position:fixed;bottom:0;left:0;right:0;padding-bottom:env(safe-area-inset-bottom);display:flex;background:#FFFDF7;border-top:1px solid #E6D9C2;z-index:5;box-shadow:0 -2px 10px rgba(74,55,40,.06)}
-nav button{flex:1;border:0;background:none;padding:7px 0 6px;font-size:11px;color:#8E7A66;display:flex;flex-direction:column;align-items:center;gap:2px}
+nav button{flex:1;border:0;background:none;padding:6px 0 5px;font-size:10px;color:#8E7A66;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
 nav button.on{color:#6A7E42;font-weight:700}
-nav button img{width:26px;height:26px;border-radius:8px;object-fit:cover;border:1.5px solid #E6D9C2;opacity:.85}
-nav button.on img{border-color:#7C9050;opacity:1;box-shadow:0 1px 4px rgba(124,144,80,.35)}
+nav button img,.nav-ico{width:23px;height:23px;border-radius:7px;object-fit:cover;border:1.5px solid #E6D9C2;opacity:.85}
+nav button.on img,nav button.on .nav-ico{border-color:#7C9050;opacity:1;box-shadow:0 1px 4px rgba(124,144,80,.35)}
+.nav-ico{display:flex;align-items:center;justify-content:center;background:#F9F3E5;font-size:13px;line-height:1}
 .tab{display:none}.tab.on{display:block}
 .jars{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .jar{border-radius:14px;padding:11px;color:#FFFDF7;box-shadow:0 2px 6px rgba(74,55,40,.12)}
@@ -71,6 +72,31 @@ header{display:flex;align-items:center;gap:10px}.lg{width:38px;height:38px;borde
 .modal-hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
 .modal-hd h3{margin:0}
 .modal-hd button{border:0;background:#EFE6D5;color:#4A3728;width:32px;height:32px;border-radius:50%;font-size:16px;font-weight:700}
+/* ---- Trang Lịch tháng ---- */
+.cal-hd{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:10px}
+.cal-nav{display:flex;align-items:center;gap:6px}
+.cal-btn{border:1px solid #D9C9AE;background:#F9F3E5;color:#4A3728;border-radius:10px;padding:6px 10px;font-weight:700;font-size:14px;cursor:pointer;min-height:36px}
+.cal-title{font-size:16px;font-weight:800;color:#4A3728;min-width:118px;text-align:center}
+.cal-today-btn{border:1px solid #7C9050;background:#EFF4E6;color:#5A7A32;border-radius:10px;padding:6px 10px;font-weight:700;font-size:12px;cursor:pointer;min-height:36px}
+.cal-wallets{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid #EFE6D5;align-items:center;justify-content:space-between}
+.cal-w-pill{background:#F9F3E5;border:1px solid #E6D9C2;border-radius:9px;padding:4px 8px;font-size:11.5px;color:#4A3728;font-weight:600}
+.cal-wk{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;font-size:11px;font-weight:700;color:#7D6754;margin-bottom:5px}
+.cal-wk div:last-child{color:#C45B4D}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.cal-cell{min-height:60px;border-radius:10px;border:1px solid #EFE6D5;background:#FFFDF7;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;cursor:pointer;overflow:hidden;transition:border-color .15s,background .15s}
+.cal-cell.empty{background:transparent;border-color:transparent;cursor:default}
+.cal-cell .dn{font-size:12px;font-weight:700;color:#4A3728;width:22px;height:22px;display:flex;align-items:center;justify-content:center;border-radius:50%;margin-bottom:2px}
+.cal-cell.sun .dn{color:#C45B4D}
+.cal-cell.today{border-color:#D18A52;background:#FDF8EE}
+.cal-cell.today .dn{background:#D18A52;color:#FFFDF7}
+.cal-cell.sel{border:2px solid #7C9050;background:#EFF4E6}
+.cal-cell.sel.today .dn{background:#7C9050;color:#FFFDF7}
+.cal-amt{width:100%;text-align:center;font-size:9.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cal-amt.in{color:#5A7A32}.cal-amt.out{color:#C45B4D}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 8px}
+.chip{flex:1;min-width:90px;padding:8px 6px;border:1.5px solid #D9C9AE;background:#FFFDF7;border-radius:11px;font-size:12.5px;font-weight:700;color:#4A3728;cursor:pointer;text-align:center}
+.chip.on{background:#7C9050;color:#FFFDF7;border-color:#7C9050}
+.day-form{margin-top:12px;padding-top:12px;border-top:1px dashed #D9C9AE}
 </style>
 </head>
 <body>
@@ -94,6 +120,30 @@ header{display:flex;align-items:center;gap:10px}.lg{width:38px;height:38px;borde
   <div class="card"><h3>💳 3 Tài khoản</h3><div class="accs" id="accs"></div></div>
   <div class="card"><h3>6 hũ tiêu dùng</h3><div class="jars" id="jars"></div></div>
   <div class="card"><h3>Chi tiêu 7 ngày gần nhất</h3><canvas id="chart" height="140" style="width:100%"></canvas></div>
+</section>
+
+<!-- LỊCH THÁNG -->
+<section class="tab" id="t-cal">
+  <div class="card">
+    <div class="cal-hd">
+      <div class="cal-nav">
+        <button class="cal-btn" onclick="calShift(-1)" aria-label="Tháng trước">◀</button>
+        <div class="cal-title" id="calTitle"></div>
+        <button class="cal-btn" onclick="calShift(1)" aria-label="Tháng sau">▶</button>
+      </div>
+      <button class="cal-today-btn" onclick="calGoToday()">Hôm nay</button>
+    </div>
+    <div class="sum">
+      <div><small>Tổng Thu</small><b class="in" id="cIn">0</b></div>
+      <div><small>Tổng Chi</small><b class="out" id="cOut">0</b></div>
+      <div><small>Chênh lệch</small><b id="cDiff">0</b></div>
+    </div>
+    <div class="cal-wallets" id="cWallets"></div>
+  </div>
+  <div class="card" style="padding:10px 8px">
+    <div class="cal-wk"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div></div>
+    <div class="cal-grid" id="calGrid"></div>
+  </div>
 </section>
 
 <!-- QUÉT -->
@@ -196,8 +246,30 @@ header{display:flex;align-items:center;gap:10px}.lg{width:38px;height:38px;borde
 </section>
 </main>
 
+<!-- HỘP THOẠI CHI TIẾT NGÀY TRÊN LỊCH -->
+<div class="modal" id="dayModal" onclick="if(event.target===this)closeDayModal()">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 id="dayModalTitle">Chi tiết ngày</h3><button onclick="closeDayModal()">✕</button></div>
+    <div class="sum" style="background:#F9F3E5;border:1px solid #E6D9C2;border-radius:12px;padding:8px;margin-bottom:10px">
+      <div><small>Thu trong ngày</small><b class="in" id="dIn">0</b></div>
+      <div><small>Chi trong ngày</small><b class="out" id="dOut">0</b></div>
+    </div>
+    <div id="dayTxList"></div>
+    <div class="day-form">
+      <h3 style="font-size:15px;margin-bottom:8px">➕ Nhập nhanh cho ngày này</h3>
+      <div class="seg" id="cTypeSeg" style="margin-bottom:8px"><button class="on" data-t="out">Chi tiêu</button><button data-t="in">Thu nhập</button></div>
+      <label>Số tiền (VNĐ)</label><input id="cAmount" type="text" inputmode="numeric" placeholder="Ví dụ: 150.000" oninput="fmtMoneyInput(this)">
+      <label id="cAccLbl">Tài khoản ví</label><div class="chips" id="cAccChips"></div>
+      <div id="cIncPick" style="display:none"><label>Danh mục thu</label><select id="cIncCat"></select></div>
+      <div id="cOutPick"><label>Danh mục chi</label><select id="cCat"></select><label>Hũ tiêu dùng</label><select id="cJar"></select></div>
+      <label>Ghi chú (không bắt buộc)</label><input id="cNote" placeholder="Ví dụ: Ăn trưa, tiền xăng...">
+      <button class="btn" onclick="saveCalTx()">Lưu giao dịch</button>
+    </div>
+  </div>
+</div>
+
 <!-- HỘP THOẠI CHỈNH SỬA GIAO DỊCH -->
-<div class="modal" id="editModal" onclick="if(event.target===this)closeEdit()">
+<div class="modal" id="editModal" style="z-index:30" onclick="if(event.target===this)closeEdit()">
   <div class="modal-box">
     <div class="modal-hd"><h3>✏️ Chỉnh sửa giao dịch</h3><button onclick="closeEdit()">✕</button></div>
     <div class="seg" id="eTypeSeg" style="margin-bottom:8px"><button data-t="out">Chi</button><button data-t="in">Thu</button></div>
@@ -219,6 +291,7 @@ header{display:flex;align-items:center;gap:10px}.lg{width:38px;height:38px;borde
 
 <nav id="nav">
   <button class="on" data-t="home"><img src="assets/ico-nha-cua.jpg" alt="">Tổng quan</button>
+  <button data-t="cal"><span class="nav-ico">📅</span>Lịch</button>
   <button data-t="scan"><img src="assets/ico-hoa-don.jpg" alt="">Quét</button>
   <button data-t="add"><img src="assets/ico-vi.jpg" alt="">Thêm</button>
   <button data-t="hist"><img src="assets/ico-khac.jpg" alt="">Lịch sử</button>
@@ -359,6 +432,8 @@ function render(){
   return `<div class="jar" style="background:${j.color}"><b style="display:flex;align-items:center;gap:6px">${jarIco(j)} <span>${j.name} (${S.ratios[i]}%)</span></b><div class="bal">${fmt(jarBalance(j.id))}</div><small>Đã chi tháng này: ${fmt(spent)}</small><div class="bar"><i style="width:${p}%"></i></div></div>`}).join('');
  drawChart();
  drawReport();
+ renderCalendar();
+ if($('dayModal').classList.contains('on')&&calSelDate)renderDayModal();
  if(!$('hMonth').value)$('hMonth').value=m;
  const hm=$('hMonth').value;
  const seenG=new Set(),list=[];
@@ -404,7 +479,7 @@ function exportCSV(){
 }
 
 // ---- Quét hóa đơn (OCR)
-function fillJarSelects(){const o=JARS.map(j=>`<option value="${j.id}">${j.icon} ${j.name}</option>`).join('');$('sJar').innerHTML=$('aJar').innerHTML=$('eJar').innerHTML=o}
+function fillJarSelects(){const o=JARS.map(j=>`<option value="${j.id}">${j.icon} ${j.name}</option>`).join('');$('sJar').innerHTML=$('aJar').innerHTML=$('eJar').innerHTML=$('cJar').innerHTML=o}
 ['camIn','fileIn'].forEach(id=>$(id).onchange=e=>{const fs=[...e.target.files];e.target.value='';if(fs.length>1)batchScan(fs);else if(fs[0])scan(fs[0])});
 
 // ---- Tự động phân loại vào danh mục
@@ -550,7 +625,7 @@ S.incCats=S.incCats||[
  {id:'i4',name:'Thưởng quý',icon:'⭐'},{id:'i5',name:'Làm thêm',icon:'🔥'},{id:'i6',name:'Lãi đầu tư',icon:'📈'},{id:'i7',name:'Quà tặng / Khác',icon:'🎁'}];
 function fillInc(){
  if(!S.incMig){S.incMig=1;if(!S.incCats.some(c=>c.id==='i8'))S.incCats.push({id:'i8',name:'Tiết kiệm',icon:'🐷'});save()}
- $('aInc').innerHTML='<option value="">— Chọn danh mục thu —</option>'+S.incCats.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
+ $('aInc').innerHTML=$('cIncCat').innerHTML='<option value="">— Chọn danh mục thu —</option>'+S.incCats.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
  $('incList').innerHTML=S.incCats.map(c=>`<div class="tx"><div>${c.icon} ${c.name}</div><button onclick="editInc('${c.id}')">✏️</button><button onclick="delInc('${c.id}')">🗑</button></div>`).join('');
  $('nIncIcon').innerHTML=iconOpts('💼');
 }
@@ -706,7 +781,7 @@ S.cats=S.cats||[
 function catLabel(id){const c=S.cats.find(x=>x.id===id);return c?c.icon+' '+c.name+' • ':''}
 function fillCats(){
  const o='<option value="">— Chọn danh mục —</option>'+S.cats.map(c=>`<option value="${c.id}">${c.icon} ${c.name}</option>`).join('');
- $('aCat').innerHTML=$('sCat').innerHTML=$('eCat').innerHTML=o;
+ $('aCat').innerHTML=$('sCat').innerHTML=$('eCat').innerHTML=$('cCat').innerHTML=o;
  $('catList').innerHTML=S.cats.map(c=>{const j=JARS.find(x=>x.id===c.jar);return `<div class="tx"><div class="tx-l"><img src="${CATIMG[c.id]||'assets/ico-khac.jpg'}" class="ti"><div>${c.name}<small>${j.icon} ${j.name}</small></div></div><div><button onclick="editCat('${c.id}')">✏️</button><button onclick="delCat('${c.id}')">🗑</button></div></div>`}).join('');
  $('nCatIcon').innerHTML=iconOpts('🛍️');
  $('nCatJar').innerHTML=JARS.map(j=>`<option value="${j.id}">${j.icon} ${j.name}</option>`).join('');
@@ -715,6 +790,136 @@ function addCat(){const n=$('nCatName').value.trim();if(!n)return alert('Nhập 
  S.cats.push({id:'c'+Date.now(),name:n,icon:$('nCatIcon').value,jar:$('nCatJar').value});$('nCatName').value='';save();fillCats()}
 function delCat(id){if(confirm('Xóa danh mục? (giao dịch cũ vẫn giữ)')){S.cats=S.cats.filter(c=>c.id!==id);save();fillCats()}}
 [['aCat','aJar'],['sCat','sJar']].forEach(([c,j])=>$(c).onchange=()=>{const x=S.cats.find(k=>k.id===$(c).value);if(x)$(j).value=x.jar});
+// ---- Trang Lịch tháng (Calendar View)
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth(),calSelDate=today(),cType='out',cAcc=S.lastAcc||'wallet';
+function shortAmt(n){
+ n=Math.round(n);if(n<1000)return String(n);
+ if(n<1e6)return Math.round(n/1000)+'k';
+ if(n<1e9)return (n/1e6).toFixed(1).replace(/\.0$/,'')+'tr';
+ return (n/1e9).toFixed(1).replace(/\.0$/,'')+'tỷ';
+}
+function fmtMoneyInput(el){
+ const raw=el.value.replace(/\D/g,'');
+ el.value=raw?Number(raw).toLocaleString('vi-VN'):'';
+}
+function parseMoneyInput(el){return Number((el.value||'').replace(/\D/g,''))||0}
+function calShift(delta){
+ calMonth+=delta;
+ if(calMonth<0){calMonth=11;calYear--}
+ else if(calMonth>11){calMonth=0;calYear++}
+ renderCalendar();
+}
+function calGoToday(){
+ const d=new Date();calYear=d.getFullYear();calMonth=d.getMonth();calSelDate=today();
+ renderCalendar();
+}
+function calGroupList(txs){
+ const seen=new Set(),res=[];
+ txs.forEach(t=>{
+  if(!t.group){res.push(t);return}
+  const gk=t.gid||(t.date+'|'+t.note+'|'+accOf(t));
+  if(!seen.has(gk)){seen.add(gk);res.push(t)}
+ });
+ return res;
+}
+function renderCalendar(){
+ const ym=calYear+'-'+String(calMonth+1).padStart(2,'0');
+ $('calTitle').textContent='Tháng '+(calMonth+1)+' / '+calYear;
+ const mt=S.tx.filter(t=>monthOf(t.date)===ym);
+ const mIn=mt.filter(t=>t.type==='in').reduce((s,t)=>s+t.amount,0);
+ const mOut=mt.filter(t=>t.type==='out').reduce((s,t)=>s+t.amount,0);
+ const diff=mIn-mOut;
+ $('cIn').textContent=fmt(mIn);$('cOut').textContent=fmt(mOut);
+ $('cDiff').textContent=(diff>=0?'+':'')+fmt(diff);
+ $('cDiff').className=diff>=0?'in':'out';
+ const totBal=ACCOUNTS.reduce((s,a)=>s+accBalance(a.id),0);
+ $('cWallets').innerHTML=`<div style="width:100%;display:flex;justify-content:space-between;font-size:12.5px;margin-bottom:4px"><span style="color:#7D6754">Tổng số dư hiện tại các ví:</span><b>${fmt(totBal)}</b></div>`+
+  ACCOUNTS.map(a=>`<span class="cal-w-pill">${a.icon} ${a.short}: ${fmt(accBalance(a.id))}</span>`).join('');
+ // Gom thu/chi theo ngày trong tháng
+ const byDay={};
+ mt.forEach(t=>{
+  const x=byDay[t.date]||(byDay[t.date]={in:0,out:0});
+  if(t.type==='in')x.in+=t.amount;else x.out+=t.amount;
+ });
+ const firstDow=(new Date(calYear,calMonth,1).getDay()+6)%7; // T2=0 .. CN=6
+ const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+ const td=today();
+ let html='';
+ for(let i=0;i<firstDow;i++)html+='<div class="cal-cell empty"></div>';
+ for(let d=1;d<=daysInMonth;d++){
+  const ds=ym+'-'+String(d).padStart(2,'0');
+  const dow=(firstDow+d-1)%7;
+  const info=byDay[ds];
+  const cls=['cal-cell',dow===6?'sun':'',ds===td?'today':'',ds===calSelDate?'sel':''].filter(Boolean).join(' ');
+  html+=`<div class="${cls}" onclick="openDayModal('${ds}')"><span class="dn">${d}</span>${info&&info.in?`<span class="cal-amt in">+${shortAmt(info.in)}</span>`:''}${info&&info.out?`<span class="cal-amt out">-${shortAmt(info.out)}</span>`:''}</div>`;
+ }
+ $('calGrid').innerHTML=html;
+}
+function setCalType(t){
+ cType=t;
+ [...$('cTypeSeg').children].forEach(x=>x.classList.toggle('on',x.dataset.t===t));
+ $('cOutPick').style.display=t==='out'?'':'none';
+ $('cIncPick').style.display=t==='in'?'':'none';
+ $('cAccLbl').textContent=t==='in'?'Thu vào tài khoản ví':'Chi từ tài khoản ví';
+}
+function renderCalAccChips(){
+ if(!ACCOUNTS.some(a=>a.id===cAcc))cAcc=ACCOUNTS[0].id;
+ $('cAccChips').innerHTML=ACCOUNTS.map(a=>`<button type="button" class="chip ${a.id===cAcc?'on':''}" onclick="pickCalAcc('${a.id}')">${a.icon} ${a.short}</button>`).join('');
+}
+function pickCalAcc(id){cAcc=id;renderCalAccChips()}
+$('cTypeSeg').onclick=e=>{const b=e.target.closest('button');if(b)setCalType(b.dataset.t)};
+$('cCat').onchange=()=>{const x=S.cats.find(k=>k.id===$('cCat').value);if(x)$('cJar').value=x.jar};
+function vnDateTitle(ds){
+ const [y,m,d]=ds.split('-').map(Number);
+ const dt=new Date(y,m-1,d);
+ const w=['Chủ Nhật','Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy'][dt.getDay()];
+ return `${w}, ${String(d).padStart(2,'0')}/${String(m).padStart(2,'0')}/${y}`;
+}
+function openDayModal(ds){
+ calSelDate=ds;
+ renderCalendar();
+ cAcc=S.lastAcc||ACCOUNTS[0].id;
+ setCalType('out');
+ renderCalAccChips();
+ $('cAmount').value='';$('cNote').value='';
+ renderDayModal();
+ $('dayModal').classList.add('on');
+}
+function closeDayModal(){$('dayModal').classList.remove('on')}
+function renderDayModal(){
+ $('dayModalTitle').textContent='📅 '+vnDateTitle(calSelDate);
+ const dayTx=S.tx.filter(t=>t.date===calSelDate);
+ const dIn=dayTx.filter(t=>t.type==='in').reduce((s,t)=>s+t.amount,0);
+ const dOut=dayTx.filter(t=>t.type==='out').reduce((s,t)=>s+t.amount,0);
+ $('dIn').textContent=fmt(dIn);$('dOut').textContent=fmt(dOut);
+ const items=calGroupList(dayTx);
+ $('dayTxList').innerHTML=items.map(t=>{
+  const j=JARS.find(x=>x.id===t.jar)||JARS[0];
+  const label=t.group?t.note.replace(' (chia hũ)','')+' (chia 6 hũ)':t.note;
+  const amt=t.group?groupMembers(t).reduce((s,x)=>s+x.amount,0):t.amount;
+  const ac=accInfo(accOf(t));
+  return `<div class="tx"><div class="tx-l" style="cursor:pointer" onclick="openEdit(${t.id})"><img src="${txImg(t)}" class="ti"><div>${label}<small>${ac.icon} ${ac.short}${t.group?'':' • '+catLabel(t.cat)+j.icon+' '+j.name}</small></div></div><div class="${t.type==='in'?'in':'out'}" style="white-space:nowrap">${t.type==='in'?'+':'-'}${fmt(amt)}<button onclick="openEdit(${t.id})" title="Chỉnh sửa">✏️</button><button onclick="delTx(${t.id})" title="Xóa">🗑</button></div></div>`;
+ }).join('')||'<p style="color:#8E7A66;font-size:13px;text-align:center;margin:8px 0">Chưa có giao dịch nào trong ngày này.</p>';
+}
+function saveCalTx(){
+ const amount=parseMoneyInput($('cAmount'));
+ if(!(amount>0))return alert('Vui lòng nhập số tiền lớn hơn 0');
+ if(!cAcc||!ACCOUNTS.some(a=>a.id===cAcc))return alert('Vui lòng chọn tài khoản ví');
+ S.lastAcc=cAcc;
+ const rawNote=($('cNote').value||'').trim();
+ if(cType==='in'){
+  const ic=S.incCats.find(c=>c.id===$('cIncCat').value);
+  const note=ic?ic.icon+' '+ic.name+(rawNote?' - '+rawNote:''):(rawNote||'Thu nhập');
+  addIncome(amount,calSelDate,note,cAcc);
+ }else{
+  const cat=$('cCat').value,jar=$('cJar').value||'nec';
+  const cc=S.cats.find(c=>c.id===cat);
+  const note=rawNote||(cc?cc.name:'Chi tiêu');
+  addTx({type:'out',jar,cat,acc:cAcc,amount,date:calSelDate,note});
+ }
+ $('cAmount').value='';$('cNote').value='';
+}
+
 buildIcons();applyAppIcon();
 
 fillJarSelects();fillAccSelects();fillCats();fillInc();$('aDate').value=today();render();
