@@ -136,7 +136,22 @@ button.btn:disabled{opacity:.45;cursor:not-allowed}
 .d-btn{border:0;border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;color:#FFFDF7}
 .d-btn.lend{background:#7C9050}.d-btn.borrow{background:#D18A52}.d-btn.offset{background:#466E8C}.d-btn.gray{background:#8E7A66}.d-btn.red{background:#C45B4D}
 .ov-badge{display:inline-block;background:#C45B4D;color:#FFFDF7;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:middle}
+.soon-badge{display:inline-block;background:#D9822B;color:#FFFDF7;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:middle}
 .ok-badge{display:inline-block;background:#7C9050;color:#FFFDF7;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:middle}
+.alert-pill{border:0;border-radius:999px;padding:4px 9px;font-size:11.5px;font-weight:700;color:#FFFDF7;cursor:pointer;margin-bottom:8px;display:inline-flex;align-items:center;gap:4px}
+.alert-pill.ov{background:#C45B4D}.alert-pill.soon{background:#D9822B}
+.cal-due-banner{display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-radius:12px;margin-bottom:10px;font-size:12.5px;font-weight:700;cursor:pointer;border:1px solid #E5B4A8;background:#FDF2EE;color:#A63E32}
+.cal-due-banner.soon{border-color:#EBC999;background:#FEF6EA;color:#9C5B14}
+.cal-due-banner.on{display:flex}
+.cal-cell.due-ov{border-color:#E39B91;background:#FDF7F5}
+.cal-due{position:absolute;top:2px;left:3px;font-size:8.5px;font-weight:800;line-height:1;padding:1px 3px;border-radius:5px;color:#FFFDF7}
+.cal-due.ov{background:#C45B4D}.cal-due.soon{background:#D9822B}.cal-due.fut{background:#7B619C}
+.due-block{background:#FDF7F0;border:1.5px solid #E6C7A8;border-radius:13px;padding:10px;margin-bottom:10px}
+.due-block-hd{font-size:13px;font-weight:800;color:#8C4A1C;margin-bottom:6px}
+.due-row{padding:7px 0;border-top:1px dashed #E6D9C2}
+.due-row:first-of-type{border-top:0;padding-top:2px}
+.due-pill{display:inline-block;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;color:#FFFDF7;margin-left:4px;vertical-align:middle}
+.due-pill.ov{background:#C45B4D}.due-pill.soon{background:#D9822B}.due-pill.fut{background:#7B619C}
 .debt-tag{display:inline-block;background:#EFE6D5;color:#4A3728;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:3px}
 .debt-tag.offset{background:#E3ECF2;color:#466E8C}
 .debt-prog-wrap{margin-top:6px}.debt-prog-wrap small{display:block;font-size:11.5px;color:#7D6754;margin-top:3px}
@@ -173,6 +188,7 @@ button.btn:disabled{opacity:.45;cursor:not-allowed}
         <button class="debt-plus" onclick="openDebtForm()">+ Thêm</button>
       </div>
     </div>
+    <div id="debtAlertBadge"></div>
     <div class="debt-sum-grid" id="debtSummary"></div>
   </div>
   <div class="card"><h3>6 hũ tiêu dùng</h3><div class="jars" id="jars"></div></div>
@@ -198,6 +214,7 @@ button.btn:disabled{opacity:.45;cursor:not-allowed}
     </div>
     <div class="cal-wallets" id="cWallets"></div>
   </div>
+  <div class="cal-due-banner" id="calDueBanner" onclick="jumpToEarliestDue()"></div>
   <div class="card" style="padding:10px 8px">
     <div class="cal-wk"><div>T2</div><div>T3</div><div>T4</div><div>T5</div><div>T6</div><div>T7</div><div>CN</div></div>
     <div class="cal-grid" id="calGrid"></div>
@@ -312,6 +329,7 @@ button.btn:disabled{opacity:.45;cursor:not-allowed}
       <div><small>Thu trong ngày</small><b class="in" id="dIn">0</b></div>
       <div><small>Chi trong ngày</small><b class="out" id="dOut">0</b></div>
     </div>
+    <div id="dayDueBlock"></div>
     <div id="dayTxList"></div>
     <div class="day-form">
       <h3 style="font-size:15px;margin-bottom:8px">➕ Nhập nhanh cho ngày này</h3>
@@ -369,6 +387,7 @@ button.btn:disabled{opacity:.45;cursor:not-allowed}
     </div>
     <div class="seg" id="dStatusSeg" style="margin-bottom:8px">
       <button class="on" data-s="open" onclick="setDebtStatus('open')">Đang nợ</button>
+      <button data-s="due" onclick="setDebtStatus('due')">⚠ Quá / Sắp hạn</button>
       <button data-s="settled" onclick="setDebtStatus('settled')">Đã tất toán</button>
       <button data-s="all" onclick="setDebtStatus('all')">Tất cả</button>
     </div>
@@ -417,7 +436,7 @@ button.btn:disabled{opacity:.45;cursor:not-allowed}
     <label>Số tiền (VNĐ) *</label><input id="dfAmount" type="text" inputmode="numeric" placeholder="Ví dụ: 500.000" oninput="fmtMoneyInput(this)">
     <div class="row">
       <div><label>Ngày phát sinh</label><input id="dfDate" type="date"></div>
-      <div><label>Ngày hẹn trả</label><input id="dfDue" type="date"></div>
+      <div><label>Ngày hẹn trả</label><div style="display:flex;gap:4px;align-items:center"><input id="dfDue" type="date" style="flex:1"><button type="button" class="cal-btn" style="padding:0 10px;min-height:44px;margin:4px 0 8px" onclick="$('dfDue').value=''" title="Xóa ngày hẹn">✕</button></div></div>
     </div>
     <label class="chk-row"><input type="checkbox" id="dfOld" onchange="toggleDfOld()"><span>Ghi nhận nợ cũ (không tác động số dư ví)</span></label>
     <div id="dfAccWrap"><label id="dfAccLbl">Ví liên kết</label><div class="chips" id="dfAccChips"></div></div>
@@ -1086,6 +1105,17 @@ function renderCalendar(){
    x.trf=true;
   });
  }
+ const dueMap=typeof getDueMapByMonth==='function'?getDueMapByMonth(ym):{};
+ // Thanh cảnh báo nhanh quá hạn / sắp đến hạn phía trên lưới lịch
+ const banner=$('calDueBanner');
+ if(banner&&typeof getDueAlertStats==='function'){
+  const al=getDueAlertStats();
+  if(al.ov||al.soon){
+   const parts=[];if(al.ov)parts.push(`${al.ov} khoản quá hạn`);if(al.soon)parts.push(`${al.soon} khoản sắp đến hạn`);
+   banner.className='cal-due-banner on'+(al.ov?'':' soon');
+   banner.innerHTML=`<span>⚠ ${parts.join(' • ')}</span><span>Xem ngay ›</span>`;
+  }else banner.className='cal-due-banner';
+ }
  const firstDow=(new Date(calYear,calMonth,1).getDay()+6)%7;
  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
  const td=today();
@@ -1095,8 +1125,10 @@ function renderCalendar(){
   const ds=ym+'-'+String(d).padStart(2,'0');
   const dow=(firstDow+d-1)%7;
   const info=byDay[ds];
-  const cls=['cal-cell',dow===6?'sun':'',ds===td?'today':'',ds===calSelDate?'sel':''].filter(Boolean).join(' ');
-  html+=`<div class="${cls}" onclick="openDayModal('${ds}')">${info&&info.trf?'<span class="cal-trf" title="Có chuyển ví">⇄</span>':''}<span class="dn">${d}</span>${info&&info.in?`<span class="cal-amt in">+${shortAmt(info.in)}</span>`:''}${info&&info.out?`<span class="cal-amt out">-${shortAmt(info.out)}</span>`:''}</div>`;
+  const due=dueMap[ds];
+  const cls=['cal-cell',dow===6?'sun':'',ds===td?'today':'',ds===calSelDate?'sel':'',due&&due.level==='ov'?'due-ov':''].filter(Boolean).join(' ');
+  const dueHtml=due?`<span class="cal-due ${due.level}" title="Có ${due.count} khoản hẹn trả">${due.count>=2?'🔔'+due.count:'🔔'}</span>`:'';
+  html+=`<div class="${cls}" onclick="openDayModal('${ds}')">${dueHtml}${info&&info.trf?'<span class="cal-trf" title="Có chuyển ví / công nợ">⇄</span>':''}<span class="dn">${d}</span>${info&&info.in?`<span class="cal-amt in">+${shortAmt(info.in)}</span>`:''}${info&&info.out?`<span class="cal-amt out">-${shortAmt(info.out)}</span>`:''}</div>`;
  }
  $('calGrid').innerHTML=html;
 }
@@ -1153,6 +1185,7 @@ function renderDayModal(){
  const dOut=dayTx.filter(t=>t.type==='out').reduce((s,t)=>s+t.amount,0);
  $('dIn').textContent=fmt(dIn);$('dOut').textContent=fmt(dOut);
  const items=calGroupList(dayTx);
+ if($('dayDueBlock'))$('dayDueBlock').innerHTML=typeof renderDayDueBlock==='function'?renderDayDueBlock(calSelDate):'';
  const dCfs=typeof debtCashflows==='function'?debtCashflows().filter(cf=>cf.date===calSelDate&&(calFilter==='all'||cf.acc===calFilter)):[];
  const rowsHtml=items.map(t=>txRowHtml(t,calFilter,false)).join('')+dCfs.map(cf=>debtRowHtml(cf,false)).join('');
  $('dayTxList').innerHTML=rowsHtml||

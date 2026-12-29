@@ -5,7 +5,87 @@ S.debtPayments = S.debtPayments || [];
 const normPerson = s => (s || '').trim().replace(/\s+/g, ' ').toLowerCase();
 const debtPaid = id => S.debtPayments.filter(p => p.debtId === id).reduce((s, p) => s + p.amount, 0);
 const debtRemain = d => Math.max(0, d.amount - debtPaid(d.id));
-const isDebtOverdue = d => debtRemain(d) > 0 && !!d.dueDate && d.dueDate < today();
+// So sánh thuần ngày dương lịch YYYY-MM-DD (local, bỏ giờ/phút/giây tránh lệch ngày)
+function dayDiff(a, b) {
+  const [y1, m1, d1] = a.split('-').map(Number);
+  const [y2, m2, d2] = b.split('-').map(Number);
+  return Math.round((new Date(y1, m1 - 1, d1) - new Date(y2, m2 - 1, d2)) / 86400000);
+}
+function debtDueState(d) {
+  if (!d || !d.dueDate || !(debtRemain(d) > 0)) return null;
+  const diff = dayDiff(d.dueDate, today());
+  if (diff < 0) return { level: 'ov', prio: 3, days: -diff, label: 'Quá hạn ' + (-diff) + ' ngày' };
+  if (diff <= 3) return { level: 'soon', prio: 2, days: diff, label: diff === 0 ? 'Đến hạn hôm nay' : ('Còn ' + diff + ' ngày') };
+  return { level: 'fut', prio: 1, days: diff, label: 'Còn ' + diff + ' ngày' };
+}
+const isDebtOverdue = d => { const st = debtDueState(d); return !!st && st.level === 'ov'; };
+const isDebtDueSoon = d => { const st = debtDueState(d); return !!st && st.level === 'soon'; };
+function getDueAlertStats() {
+  let ov = 0, soon = 0, earliest = null;
+  (S.debts || []).forEach(d => {
+    const st = debtDueState(d);
+    if (!st || st.prio < 2) return;
+    if (st.level === 'ov') ov++; else soon++;
+    if (!earliest || d.dueDate < earliest.dueDate) earliest = d;
+  });
+  return { ov, soon, earliest };
+}
+function getDueMapByMonth(ym) {
+  const map = {};
+  (S.debts || []).forEach(d => {
+    const st = debtDueState(d);
+    if (!st || monthOf(d.dueDate) !== ym) return;
+    const cur = map[d.dueDate] || { prio: 0, level: 'fut', count: 0 };
+    cur.count++;
+    if (st.prio > cur.prio) { cur.prio = st.prio; cur.level = st.level; }
+    map[d.dueDate] = cur;
+  });
+  return map;
+}
+function getDueDebtsOnDate(ds) {
+  return (S.debts || []).filter(d => d.dueDate === ds && debtRemain(d) > 0);
+}
+function quickRescheduleDebt(debtId) {
+  const d = S.debts.find(x => x.id === debtId);
+  if (!d) return;
+  const v = prompt(`Đổi ngày hẹn trả cho ${d.person} (định dạng YYYY-MM-DD, để trống để bỏ hẹn):`, d.dueDate || today());
+  if (v === null) return;
+  const trim = v.trim();
+  if (trim && !/^\d{4}-\d{2}-\d{2}$/.test(trim)) return alert('Định dạng ngày không hợp lệ (cần YYYY-MM-DD, ví dụ 2026-12-31)');
+  d.dueDate = trim;
+  save(); render(); renderDebtView();
+  showToast(trim ? 'Đã đổi ngày hẹn sang ' + trim : 'Đã xóa ngày hẹn trả');
+}
+function jumpToEarliestDue() {
+  const st = getDueAlertStats();
+  if (!st.earliest) return;
+  const [y, m] = st.earliest.dueDate.split('-').map(Number);
+  calYear = y; calMonth = m - 1; calSelDate = st.earliest.dueDate;
+  renderCalendar();
+  openDayModal(st.earliest.dueDate);
+}
+function renderDayDueBlock(ds) {
+  const list = getDueDebtsOnDate(ds);
+  if (!list.length) return '';
+  return `<div class="due-block">
+    <div class="due-block-hd">⏰ Hẹn trả nợ trong ngày (${list.length})</div>
+    ${list.map(d => {
+      const st = debtDueState(d), rem = debtRemain(d);
+      const dir = d.kind === 'lend' ? `<b>${escHtml(d.person)}</b> hẹn trả mình` : `Mình hẹn trả <b>${escHtml(d.person)}</b>`;
+      const safeKey = normPerson(d.person).replace(/'/g, "\\'");
+      return `<div class="due-row">
+        <div style="cursor:pointer" onclick="closeDayModal();openDebtView('person');openPersonModal('${safeKey}')">
+          <div style="font-size:13.5px">${dir} <span class="due-pill ${st.level}">${st.label}</span></div>
+          <small style="color:#7D6754">Còn lại: <b class="${d.kind === 'lend' ? 'in' : 'out'}">${fmt(rem)}</b>${d.note ? ' • ' + escHtml(d.note) : ''}</small>
+        </div>
+        <div class="debt-acts" style="margin-top:6px">
+          <button class="d-btn ${d.kind}" onclick="openDebtPay({mode:'single',debtId:'${d.id}'})">${d.kind === 'lend' ? 'Thu nợ' : 'Trả nợ'}</button>
+          <button class="d-btn gray" onclick="quickRescheduleDebt('${d.id}')">📅 Đổi ngày hẹn</button>
+        </div>
+      </div>`;
+    }).join('')}
+  </div>`;
+}
 
 // Sinh dòng tiền ví từ Sổ Nợ (TUYỆT ĐỐI không vào Tổng Thu / Tổng Chi; gộp theo batchId để không cộng/trừ đúp)
 function debtCashflows() {
@@ -60,7 +140,7 @@ function groupDebtsByPerson() {
   S.debts.forEach(d => {
     const k = normPerson(d.person);
     if (!k) return;
-    if (!map[k]) map[k] = { key: k, name: d.person.trim(), debts: [], lendRem: 0, borrowRem: 0, openCount: 0, totalCount: 0, overdue: false };
+    if (!map[k]) map[k] = { key: k, name: d.person.trim(), debts: [], lendRem: 0, borrowRem: 0, openCount: 0, totalCount: 0, overdue: false, soon: false };
     const g = map[k];
     g.debts.push(d);
     g.totalCount++;
@@ -69,6 +149,7 @@ function groupDebtsByPerson() {
       g.openCount++;
       if (d.kind === 'lend') g.lendRem += rem; else g.borrowRem += rem;
       if (isDebtOverdue(d)) g.overdue = true;
+      else if (isDebtDueSoon(d)) g.soon = true;
     }
   });
   Object.values(map).forEach(g => { g.net = g.lendRem - g.borrowRem; });
@@ -85,6 +166,16 @@ function renderDebtSummary() {
   const borrowTotal = openBorrow.reduce((s, d) => s + debtRemain(d), 0);
   const lendPeople = new Set(openLend.map(d => normPerson(d.person))).size;
   const borrowPeople = new Set(openBorrow.map(d => normPerson(d.person))).size;
+  const al = getDueAlertStats();
+  const badgeEl = $('debtAlertBadge');
+  if (badgeEl) {
+    if (al.ov || al.soon) {
+      const parts = [];
+      if (al.ov) parts.push(`${al.ov} quá hạn`);
+      if (al.soon) parts.push(`${al.soon} sắp đến hạn`);
+      badgeEl.innerHTML = `<button class="alert-pill ${al.ov ? 'ov' : 'soon'}" onclick="dStatus='due';openDebtView('person')">⚠ ${parts.join(' • ')}</button>`;
+    } else badgeEl.innerHTML = '';
+  }
   box.innerHTML = `
     <div class="debt-col lend" onclick="openDebtView('lend')">
       <small>Người khác nợ mình</small>
@@ -127,7 +218,8 @@ function renderDebtView() {
     if (q) people = people.filter(p => p.key.includes(q));
     if (dStatus === 'open') people = people.filter(p => p.openCount > 0);
     else if (dStatus === 'settled') people = people.filter(p => p.openCount === 0);
-    people.sort((a, b) => Math.abs(b.net) - Math.abs(a.net) || (b.lendRem + b.borrowRem) - (a.lendRem + a.borrowRem));
+    else if (dStatus === 'due') people = people.filter(p => p.overdue || p.soon);
+    people.sort((a, b) => (b.overdue - a.overdue) || (b.soon - a.soon) || Math.abs(b.net) - Math.abs(a.net) || (b.lendRem + b.borrowRem) - (a.lendRem + a.borrowRem));
     container.innerHTML = people.map(p => {
       const both = p.lendRem > 0 && p.borrowRem > 0;
       let netHtml = '';
@@ -136,9 +228,10 @@ function renderDebtView() {
       else if (p.net < 0) netHtml = `<div class="debt-net borrow">Mình còn nợ họ: -${fmt(Math.abs(p.net))}</div>`;
       else netHtml = `<div class="debt-net even">⚖️ Hòa nhau — Có thể bù trừ tất toán</div>`;
       const safeKey = p.key.replace(/'/g, "\\'");
+      const warnBadge = p.overdue ? '<span class="ov-badge">Quá hạn</span>' : (p.soon ? '<span class="soon-badge">Sắp đến hạn</span>' : '');
       return `<div class="debt-card" onclick="openPersonModal('${safeKey}')">
         <div class="debt-card-top">
-          <div><b>${escHtml(p.name)}</b> ${p.overdue ? '<span class="ov-badge">Quá hạn</span>' : ''}<small>${p.openCount > 0 ? p.openCount + ' khoản đang mở' : p.totalCount + ' khoản đã xong'}</small></div>
+          <div><b>${escHtml(p.name)}</b> ${warnBadge}<small>${p.openCount > 0 ? p.openCount + ' khoản đang mở' : p.totalCount + ' khoản đã xong'}</small></div>
         </div>
         ${netHtml}
         ${both ? `<div class="debt-both">Họ nợ: <b>${fmt(p.lendRem)}</b> &nbsp;|&nbsp; Mình nợ: <b>${fmt(p.borrowRem)}</b></div>` : ''}
@@ -155,6 +248,7 @@ function renderDebtView() {
     if (q) list = list.filter(d => normPerson(d.person).includes(q));
     if (dStatus === 'open') list = list.filter(d => debtRemain(d) > 0);
     else if (dStatus === 'settled') list = list.filter(d => debtRemain(d) === 0);
+    else if (dStatus === 'due') list = list.filter(d => isDebtOverdue(d) || isDebtDueSoon(d));
     list.sort((a, b) => (debtRemain(b) > 0) - (debtRemain(a) > 0) || b.date.localeCompare(a.date));
     container.innerHTML = list.map(d => debtItemCardHtml(d)).join('') || '<p class="debt-empty">Chưa có khoản nợ nào phù hợp.</p>';
   }
@@ -166,11 +260,12 @@ function escHtml(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt
 
 function debtItemCardHtml(d) {
   const paid = debtPaid(d.id), rem = debtRemain(d), pct = d.amount > 0 ? Math.min(100, Math.round(paid / d.amount * 100)) : 100;
-  const ov = isDebtOverdue(d);
+  const st = debtDueState(d);
+  const badge = rem === 0 ? '<span class="ok-badge">Đã tất toán</span>' : (st && st.level === 'ov' ? `<span class="ov-badge">${st.label}</span>` : (st && st.level === 'soon' ? `<span class="soon-badge">${st.label}</span>` : ''));
   const ac = d.isOld ? 'Nợ cũ (không qua ví)' : (accInfo(d.acc).icon + ' ' + accInfo(d.acc).short);
   return `<div class="debt-card" onclick="openDebtDetail('${d.id}')">
     <div class="debt-card-top">
-      <div><b>${escHtml(d.person)}</b> ${ov ? '<span class="ov-badge">Quá hạn</span>' : (rem === 0 ? '<span class="ok-badge">Đã tất toán</span>' : '')}<small>${d.date}${d.dueDate ? ' • Hẹn: ' + d.dueDate : ''} • ${ac}</small></div>
+      <div><b>${escHtml(d.person)}</b> ${badge}<small>${d.date}${d.dueDate ? ' • Hẹn: ' + d.dueDate : ''} • ${ac}</small></div>
       <div style="text-align:right"><b class="${d.kind === 'lend' ? 'in' : 'out'}">${fmt(rem)}</b><small>Gốc: ${fmt(d.amount)}</small></div>
     </div>
     ${paid > 0 ? `<div class="debt-prog-wrap"><div class="bar" style="background:#EFE6D5"><i style="width:${pct}%;background:${d.kind === 'lend' ? '#7C9050' : '#D18A52'}"></i></div><small>Đã ${d.kind === 'lend' ? 'thu' : 'trả'}: ${fmt(paid)} (${pct}%)</small></div>` : ''}
