@@ -107,6 +107,43 @@ button.btn:disabled{opacity:.45;cursor:not-allowed}
 .chip{flex:1;min-width:90px;padding:8px 6px;border:1.5px solid #D9C9AE;background:#FFFDF7;border-radius:11px;font-size:12.5px;font-weight:700;color:#4A3728;cursor:pointer;text-align:center}
 .chip.on{background:#7C9050;color:#FFFDF7;border-color:#7C9050}
 .day-form{margin-top:12px;padding-top:12px;border-top:1px dashed #D9C9AE}
+/* ---- Ô Quản lý Nợ & Sổ Nợ ---- */
+.debt-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.debt-hd h3{margin:0}
+.debt-hd-acts{display:flex;gap:6px}
+.debt-plus{border:0;background:#7C9050;color:#FFFDF7;border-radius:10px;padding:6px 11px;font-size:13px;font-weight:700;cursor:pointer}
+.debt-open-btn{border:1px solid #D9C9AE;background:#F9F3E5;color:#4A3728;border-radius:10px;padding:6px 10px;font-size:12.5px;font-weight:700;cursor:pointer}
+.debt-sum-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.debt-col{border-radius:13px;padding:11px;cursor:pointer;border:1px solid #E6D9C2}
+.debt-col.lend{background:#EFF4E6;border-color:#C7D6B0}
+.debt-col.borrow{background:#FDF2EE;border-color:#EBC7BC}
+.debt-col small{display:block;font-size:12px;color:#7D6754;font-weight:600}
+.debt-col b{display:block;font-size:17px;font-weight:800;margin:4px 0}
+.debt-col.lend b{color:#5A7A32}.debt-col.borrow b{color:#C45B4D}
+.debt-col span{font-size:11.5px;color:#7D6754}
+.debt-view{position:fixed;inset:0;background:#F9F3E5;z-index:25;display:none;flex-direction:column}
+.debt-view.on{display:flex}
+.debt-topbar{background:linear-gradient(135deg,#7C9050,#6A7E42);color:#FFFDF7;padding:12px 14px;padding-top:calc(12px + env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;gap:8px}
+.debt-topbar button{border:0;background:rgba(255,253,247,.2);color:#FFFDF7;border-radius:10px;padding:7px 11px;font-weight:700;font-size:13px;cursor:pointer}
+.debt-body{flex:1;overflow:auto;padding:12px;max-width:640px;width:100%;margin:0 auto;padding-bottom:calc(24px + env(safe-area-inset-bottom))}
+.debt-card{background:#FFFDF7;border:1px solid #E6D9C2;border-radius:14px;padding:12px;margin-bottom:10px;box-shadow:0 2px 6px rgba(74,55,40,.05);cursor:pointer}
+.debt-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.debt-card-top small{display:block;color:#7D6754;font-size:12px;margin-top:2px}
+.debt-net{font-size:14.5px;font-weight:800;margin-top:6px}
+.debt-net.lend{color:#5A7A32}.debt-net.borrow{color:#C45B4D}.debt-net.even{color:#6C5B8E}.debt-net.settled{color:#8E7A66;font-weight:600}
+.debt-both{font-size:12px;color:#7D6754;margin-top:4px;background:#F9F3E5;padding:5px 8px;border-radius:8px}
+.debt-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.d-btn{border:0;border-radius:10px;padding:7px 12px;font-size:12.5px;font-weight:700;cursor:pointer;color:#FFFDF7}
+.d-btn.lend{background:#7C9050}.d-btn.borrow{background:#D18A52}.d-btn.offset{background:#466E8C}.d-btn.gray{background:#8E7A66}.d-btn.red{background:#C45B4D}
+.ov-badge{display:inline-block;background:#C45B4D;color:#FFFDF7;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:middle}
+.ok-badge{display:inline-block;background:#7C9050;color:#FFFDF7;font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:6px;margin-left:4px;vertical-align:middle}
+.debt-tag{display:inline-block;background:#EFE6D5;color:#4A3728;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;margin-right:3px}
+.debt-tag.offset{background:#E3ECF2;color:#466E8C}
+.debt-prog-wrap{margin-top:6px}.debt-prog-wrap small{display:block;font-size:11.5px;color:#7D6754;margin-top:3px}
+.debt-note{font-size:12.5px;color:#7D6754;margin-top:5px}
+.debt-empty{text-align:center;color:#8E7A66;font-size:13.5px;padding:24px 0}
+.chk-row{display:flex;align-items:center;gap:8px;margin:8px 0;background:#F9F3E5;border:1px solid #E6D9C2;padding:9px 11px;border-radius:11px;cursor:pointer}
+.chk-row input[type=checkbox]{width:20px;height:20px;min-height:20px;margin:0;-webkit-appearance:checkbox;appearance:checkbox;accent-color:#7C9050}
 </style>
 </head>
 <body>
@@ -128,6 +165,16 @@ button.btn:disabled{opacity:.45;cursor:not-allowed}
     </div>
   </div>
   <div class="card"><h3>💳 3 Tài khoản</h3><div class="accs" id="accs"></div></div>
+  <div class="card">
+    <div class="debt-hd">
+      <h3>📒 Quản lý Nợ</h3>
+      <div class="debt-hd-acts">
+        <button class="debt-open-btn" onclick="openDebtView('person')">Sổ nợ ›</button>
+        <button class="debt-plus" onclick="openDebtForm()">+ Thêm</button>
+      </div>
+    </div>
+    <div class="debt-sum-grid" id="debtSummary"></div>
+  </div>
   <div class="card"><h3>6 hũ tiêu dùng</h3><div class="jars" id="jars"></div></div>
   <div class="card"><h3>Chi tiêu 7 ngày gần nhất</h3><canvas id="chart" height="140" style="width:100%"></canvas></div>
 </section>
@@ -306,6 +353,117 @@ button.btn:disabled{opacity:.45;cursor:not-allowed}
 </div>
 
 <div class="toast" id="toast"></div>
+
+<!-- MÀN HÌNH QUẢN LÝ NỢ CHI TIẾT (SỔ NỢ) -->
+<div class="debt-view" id="debtView">
+  <div class="debt-topbar">
+    <button onclick="closeDebtView()">← Quay lại</button>
+    <b style="font-size:16px">📒 Sổ Quản Lý Nợ</b>
+    <button onclick="openDebtForm()">+ Thêm</button>
+  </div>
+  <div class="debt-body">
+    <div class="seg" id="dTabSeg" style="margin-bottom:8px">
+      <button class="on" data-t="person" onclick="setDebtTab('person')">Theo từng người</button>
+      <button data-t="lend" onclick="setDebtTab('lend')">Họ nợ mình</button>
+      <button data-t="borrow" onclick="setDebtTab('borrow')">Mình nợ họ</button>
+    </div>
+    <div class="seg" id="dStatusSeg" style="margin-bottom:8px">
+      <button class="on" data-s="open" onclick="setDebtStatus('open')">Đang nợ</button>
+      <button data-s="settled" onclick="setDebtStatus('settled')">Đã tất toán</button>
+      <button data-s="all" onclick="setDebtStatus('all')">Tất cả</button>
+    </div>
+    <input id="debtSearch" placeholder="🔍 Tìm nhanh theo tên người..." oninput="dSearch=this.value;renderDebtView()">
+    <div id="debtList"></div>
+  </div>
+</div>
+
+<!-- CHI TIẾT CÔNG NỢ THEO TỪNG NGƯỜI -->
+<div class="modal" id="personModal" style="z-index:32" onclick="if(event.target===this)closePersonModal()">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 id="pModalTitle">Chi tiết người</h3><button onclick="closePersonModal()">✕</button></div>
+    <div class="sum" style="background:#F9F3E5;border:1px solid #E6D9C2;border-radius:12px;padding:8px;margin-bottom:10px">
+      <div><small>Họ nợ mình</small><b class="in" id="pLend">0</b></div>
+      <div><small>Mình nợ họ</small><b class="out" id="pBorrow">0</b></div>
+      <div><small>Công nợ ròng</small><b id="pNet">0</b></div>
+    </div>
+    <div class="debt-acts" id="pActions" style="margin-bottom:12px"></div>
+    <h3 style="font-size:14px;margin:8px 0 6px">Các khoản vay / cho vay</h3>
+    <div id="pDebts"></div>
+    <h3 style="font-size:14px;margin:12px 0 6px">Lịch sử trả nợ &amp; bù trừ</h3>
+    <div id="pHistory"></div>
+  </div>
+</div>
+
+<!-- CHI TIẾT 1 KHOẢN NỢ -->
+<div class="modal" id="debtDetailModal" style="z-index:34" onclick="if(event.target===this)closeDebtDetail()">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 id="ddTitle">Chi tiết khoản nợ</h3><button onclick="closeDebtDetail()">✕</button></div>
+    <div id="ddBody"></div>
+  </div>
+</div>
+
+<!-- FORM TẠO / SỬA KHOẢN NỢ -->
+<div class="modal" id="debtFormModal" style="z-index:36" onclick="if(event.target===this)closeDebtForm()">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 id="dfTitle">➕ Thêm khoản nợ mới</h3><button onclick="closeDebtForm()">✕</button></div>
+    <div class="seg" id="dfKindSeg" style="margin-bottom:8px">
+      <button class="on" data-k="lend" onclick="setDfKind('lend')">Người khác nợ mình</button>
+      <button data-k="borrow" onclick="setDfKind('borrow')">Nợ người khác</button>
+    </div>
+    <label>Tên người vay / chủ nợ *</label>
+    <input id="dfPerson" list="dfPersonList" placeholder="Ví dụ: Nguyễn Văn A" oninput="renderPersonSuggestions()">
+    <datalist id="dfPersonList"></datalist>
+    <div class="wf-bar" id="dfPersonChips" style="padding:0 0 6px"></div>
+    <label>Số tiền (VNĐ) *</label><input id="dfAmount" type="text" inputmode="numeric" placeholder="Ví dụ: 500.000" oninput="fmtMoneyInput(this)">
+    <div class="row">
+      <div><label>Ngày phát sinh</label><input id="dfDate" type="date"></div>
+      <div><label>Ngày hẹn trả</label><input id="dfDue" type="date"></div>
+    </div>
+    <label class="chk-row"><input type="checkbox" id="dfOld" onchange="toggleDfOld()"><span>Ghi nhận nợ cũ (không tác động số dư ví)</span></label>
+    <div id="dfAccWrap"><label id="dfAccLbl">Ví liên kết</label><div class="chips" id="dfAccChips"></div></div>
+    <label>Ghi chú (không bắt buộc)</label><input id="dfNote" placeholder="Ví dụ: Cho mượn đóng tiền nhà...">
+    <div class="row" style="margin-top:6px">
+      <button class="btn gray" onclick="closeDebtForm()">Hủy</button>
+      <button class="btn" onclick="saveDebtForm()">Lưu khoản nợ</button>
+    </div>
+  </div>
+</div>
+
+<!-- FORM THU NỢ / TRẢ NỢ (LẺ HOẶC GỘP FIFO) -->
+<div class="modal" id="debtPayModal" style="z-index:38" onclick="if(event.target===this)closeDebtPay()">
+  <div class="modal-box">
+    <div class="modal-hd"><div><h3 id="dpTitle">Thu / Trả nợ</h3><small id="dpSub" style="color:#7D6754"></small></div><button onclick="closeDebtPay()">✕</button></div>
+    <label>Số tiền thanh toán (VNĐ)</label><input id="dpAmount" type="text" inputmode="numeric" oninput="fmtMoneyInput(this)">
+    <label id="dpAccLbl">Tài khoản ví</label><div class="chips" id="dpAccChips"></div>
+    <label>Ngày thanh toán</label><input id="dpDate" type="date">
+    <label>Ghi chú (không bắt buộc)</label><input id="dpNote" placeholder="Ví dụ: Trả đợt 1...">
+    <div class="row" style="margin-top:6px">
+      <button class="btn gray" onclick="closeDebtPay()">Hủy</button>
+      <button class="btn" onclick="saveDebtPay()">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL XÁC NHẬN BÙ TRỪ CÔNG NỢ 2 CHIỀU -->
+<div class="modal" id="debtOffsetModal" style="z-index:38" onclick="if(event.target===this)closeOffsetModal()">
+  <div class="modal-box">
+    <div class="modal-hd"><h3 id="offTitle">⇄ Bù trừ công nợ</h3><button onclick="closeOffsetModal()">✕</button></div>
+    <div class="sum" style="background:#F9F3E5;border:1px solid #E6D9C2;border-radius:12px;padding:8px;margin-bottom:10px">
+      <div><small>Họ nợ mình</small><b class="in" id="offLend">0</b></div>
+      <div><small>Mình nợ họ</small><b class="out" id="offBorrow">0</b></div>
+    </div>
+    <label>Số tiền bù trừ (VNĐ)</label><input id="offAmount" type="text" inputmode="numeric" oninput="fmtMoneyInput(this);updateOffsetPreview()">
+    <div id="offPreview" style="font-size:13px;background:#EFF4E6;border:1px solid #C7D6B0;padding:8px 10px;border-radius:10px;margin:4px 0 8px"></div>
+    <label>Ngày bù trừ</label><input id="offDate" type="date">
+    <label>Ghi chú</label><input id="offNote" placeholder="Bù trừ công nợ 2 chiều">
+    <p style="font-size:12px;color:#466E8C;margin:6px 0">ℹ️ Bù trừ chỉ đối trừ sổ nợ, không cộng/trừ số dư ví và không tính vào Thu/Chi.</p>
+    <div class="row" style="margin-top:6px">
+      <button class="btn gray" onclick="closeOffsetModal()">Hủy</button>
+      <button class="btn" style="background:#466E8C" onclick="saveOffset()">Xác nhận bù trừ</button>
+    </div>
+  </div>
+</div>
+
 <nav id="nav">
   <button class="on" data-t="home"><img src="assets/ico-nha-cua.jpg" alt="">Tổng quan</button>
   <button data-t="cal"><span class="nav-ico">📅</span>Lịch</button>
@@ -336,7 +494,7 @@ const txImg=t=>t.type==='transfer'?'assets/ico-vi.jpg':(t.type==='in'?'assets/ic
 const accOf=t=>t.acc||'wallet';
 const accInfo=id=>ACCOUNTS.find(a=>a.id===id)||ACCOUNTS[0];
 const accDelta=(t,id)=>t.type==='in'?(accOf(t)===id?t.amount:0):(t.type==='out'?(accOf(t)===id?-t.amount:0):((accOf(t)===id?-t.amount:0)+(t.toAcc===id?t.amount:0)));
-const accBalance=id=>S.tx.reduce((s,t)=>s+accDelta(t,id),0);
+const accBalance=id=>S.tx.reduce((s,t)=>s+accDelta(t,id),0)+(typeof debtAccDelta==='function'?debtAccDelta(id):0);
 const txMatchesFilter=(t,f)=>f==='all'?true:(t.type==='transfer'?(accOf(t)===f||t.toAcc===f):accOf(t)===f);
 function fillAccSelects(){const o=ACCOUNTS.map(a=>`<option value="${a.id}">${a.icon} ${a.name}</option>`).join('');$('aAcc').innerHTML=$('sAcc').innerHTML=$('eAcc').innerHTML=$('eToAcc').innerHTML=o}
 let toastTm=null;
@@ -483,7 +641,7 @@ function render(){
  const mt=S.tx.filter(t=>monthOf(t.date)===m);
  const inn=mt.filter(t=>t.type==='in').reduce((s,t)=>s+t.amount,0),out=mt.filter(t=>t.type==='out').reduce((s,t)=>s+t.amount,0);
  $('sIn').textContent=fmt(inn);$('sOut').textContent=fmt(out);$('sBal').textContent=fmt(inn-out);
- const mBal=id=>mt.reduce((s,t)=>s+accDelta(t,id),0);
+ const mBal=id=>mt.reduce((s,t)=>s+accDelta(t,id),0)+(typeof debtAccDelta==='function'?debtAccDelta(id,m):0);
  $('sBalWallet').textContent=fmt(mBal('wallet'));$('sBalCard').textContent=fmt(mBal('card'));
  $('accs').innerHTML=ACCOUNTS.map(a=>{
   const bal=accBalance(a.id),mIn=mt.filter(t=>accOf(t)===a.id&&t.type==='in').reduce((s,t)=>s+t.amount,0),mOut=mt.filter(t=>accOf(t)===a.id&&t.type==='out').reduce((s,t)=>s+t.amount,0);
@@ -497,6 +655,7 @@ function render(){
  drawChart();
  drawReport();
  renderCalendar();
+ if(typeof renderDebtSummary==='function')renderDebtSummary();
  if($('dayModal').classList.contains('on')&&calSelDate)renderDayModal();
  if(!$('hMonth').value)$('hMonth').value=m;
  const hm=$('hMonth').value;
@@ -913,7 +1072,7 @@ function renderCalendar(){
   const ac=accInfo(calFilter);
   $('cWallets').innerHTML=`<div style="width:100%;display:flex;justify-content:space-between;align-items:center;font-size:13px"><span style="color:#7D6754">${ac.icon} Số dư hiện tại (${ac.name}):</span><b style="color:${ac.color};font-size:15px">${fmt(accBalance(ac.id))}</b></div>`;
  }
- // Gom thu/chi thực tế và cờ chuyển ví theo ngày
+ // Gom thu/chi thực tế và cờ chuyển ví / công nợ theo ngày
  const byDay={};
  mt.forEach(t=>{
   const x=byDay[t.date]||(byDay[t.date]={in:0,out:0,trf:false});
@@ -921,6 +1080,12 @@ function renderCalendar(){
   else if(t.type==='out')x.out+=t.amount;
   else if(t.type==='transfer')x.trf=true;
  });
+ if(typeof debtCashflows==='function'){
+  debtCashflows().filter(cf=>monthOf(cf.date)===ym&&(calFilter==='all'||cf.acc===calFilter)).forEach(cf=>{
+   const x=byDay[cf.date]||(byDay[cf.date]={in:0,out:0,trf:false});
+   x.trf=true;
+  });
+ }
  const firstDow=(new Date(calYear,calMonth,1).getDay()+6)%7;
  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
  const td=today();
@@ -988,7 +1153,9 @@ function renderDayModal(){
  const dOut=dayTx.filter(t=>t.type==='out').reduce((s,t)=>s+t.amount,0);
  $('dIn').textContent=fmt(dIn);$('dOut').textContent=fmt(dOut);
  const items=calGroupList(dayTx);
- $('dayTxList').innerHTML=items.map(t=>txRowHtml(t,calFilter,false)).join('')||
+ const dCfs=typeof debtCashflows==='function'?debtCashflows().filter(cf=>cf.date===calSelDate&&(calFilter==='all'||cf.acc===calFilter)):[];
+ const rowsHtml=items.map(t=>txRowHtml(t,calFilter,false)).join('')+dCfs.map(cf=>debtRowHtml(cf,false)).join('');
+ $('dayTxList').innerHTML=rowsHtml||
   `<p style="color:#8E7A66;font-size:13px;text-align:center;margin:8px 0">Chưa có giao dịch nào trong ngày${calFilter==='all'?'':' thuộc '+accInfo(calFilter).short}.</p>`;
 }
 function saveCalTx(){
@@ -1026,6 +1193,7 @@ buildIcons();applyAppIcon();
 
 fillJarSelects();fillAccSelects();fillCats();fillInc();$('aDate').value=today();render();
 </script>
-<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+<script src="debt.js"></script>
+<script>render();if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

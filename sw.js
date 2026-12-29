@@ -1,6 +1,6 @@
-const V='thuchi-v9';
+const V='thuchi-v10';
 const SHELL=[
-  './','./index.html','./manifest.json','./icon-180.png','./icon-512.png',
+  './','./index.html','./debt.js','./manifest.json','./icon-180.png','./icon-512.png',
   './assets/logo.jpg',
   './assets/ico-an-uong.jpg','./assets/ico-di-lai.jpg','./assets/ico-mua-sam.jpg','./assets/ico-nha-cua.jpg',
   './assets/ico-tiet-kiem.jpg','./assets/ico-giai-tri.jpg','./assets/ico-suc-khoe.jpg','./assets/ico-hoc-tap.jpg',
